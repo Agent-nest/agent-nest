@@ -14,12 +14,25 @@ The catalog lives in [agent-nest-registry](https://github.com/Agent-nest/agent-n
 ## Layout
 
 ```
-schema/    JSON Schemas for every registry entity
-scripts/   validate_registry.py and, later, the pipeline steps
-site/      the static website (Astro), built from the registry
+schema/              JSON Schemas for every registry entity
+scripts/             validate_registry.py and, later, the pipeline steps
+runtime/python/      agent-nest-runtime: loads an agent version, resolves models, tools, HTTP server
+frameworks/langgraph generator for LangGraph implementations (via the Agent Spec adapter)
+site/                the static website (Astro), built from the registry
 ```
 
-Planned: `frameworks/` (LangGraph, ADK), `targets/` (local, Docker, Cloud Run, ECS Fargate, Azure Container Apps and the native agent runtimes) and reusable GitHub Actions workflows for each step.
+## Generate and run an implementation
+
+```
+pip install -e "runtime/python[langgraph]"
+python frameworks/langgraph/generate.py ../agent-nest-registry/agents/solution-designer/versions/0.1.0
+cd ../agent-nest-registry/agents/solution-designer/versions/0.1.0/implementations/langgraph
+NEST_PROVIDER_PLANNER=anthropic NEST_MODEL_PLANNER=<model> ANTHROPIC_API_KEY=... docker compose up --build
+```
+
+Models are parameters: each spec names roles, and `NEST_PROVIDER_<ROLE>` / `NEST_MODEL_<ROLE>` (or the profiles in `nest.yaml`) pick the provider and model. Any provider LangChain's `init_chat_model` supports works.
+
+Planned: an ADK generator, `targets/` (local, Docker, Cloud Run, ECS Fargate, Azure Container Apps and the native agent runtimes) and reusable GitHub Actions workflows for each step.
 
 ## Run the site locally
 
