@@ -5,7 +5,7 @@ Usage: python scripts/validate_registry.py <path-to-registry>
 Checks every file against the JSON Schemas in ../schema, checks that agent
 references resolve, and loads every agentspec.yaml with the Open Agent Spec SDK.
 """
-import json, pathlib, sys
+import json, pathlib, re, sys
 import yaml
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
@@ -39,7 +39,11 @@ for p in root.glob("agents/*/versions/*/nest.yaml"):
     spec = p.parent / d["spec"]["agentspec"]
     try:
         from pyagentspec.serialization import AgentSpecDeserializer
-        AgentSpecDeserializer().from_yaml(spec.read_text())
+        text = spec.read_text()
+        # Secrets are serialized as $component_ref placeholders that the runtime
+        # fills from its secret store; give them dummy values to validate.
+        secret_refs = set(re.findall(r"\$component_ref:\s*(\S+)", text))
+        AgentSpecDeserializer().from_yaml(text, components_registry={r: {"_": "<secret>"} for r in secret_refs} or None)
     except Exception as e:  # noqa: BLE001
         errors.append(f"{spec}: not a valid Agent Spec document: {e}")
 for p in root.glob("problems/*/problem.md"):
