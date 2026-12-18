@@ -1,0 +1,4 @@
+pyagentspec>=26.3
+jsonschema>=4.23
+referencing>=0.35
+PyYAML>=6.0

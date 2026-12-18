@@ -1,0 +1,17 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"agent-version.schema.json",
+ "title":"Agent version (nest.yaml)","type":"object","required":["apiVersion","kind","metadata","spec","models","runtime"],"additionalProperties":false,
+ "properties":{"apiVersion":{"const":"agent-nest/v1"},"kind":{"const":"AgentVersion"},
+  "metadata":{"type":"object","required":["name","version","source"],"additionalProperties":false,"properties":{
+    "name":{"$ref":"common.schema.json#/$defs/slug"},"version":{"$ref":"common.schema.json#/$defs/semver"},
+    "derived_from":{"oneOf":[{"type":"null"},{"$ref":"common.schema.json#/$defs/agentRef"}]},
+    "source":{"type":"string"},"changelog":{"type":"string"},
+    "generated_by":{"type":"object","properties":{"agent":{"type":"string"},"provider":{"type":"string"},"model":{"type":"string"}}}}},
+  "spec":{"type":"object","required":["agentspec"],"additionalProperties":false,"properties":{"agentspec":{"type":"string"}}},
+  "models":{"type":"object","required":["roles","profiles"],"additionalProperties":false,"properties":{
+    "roles":{"type":"object","minProperties":1,"additionalProperties":{"type":"object","properties":{"needs":{"type":"array","items":{"enum":["tool_use","long_context","vision","structured_output","reasoning"]}}}}},
+    "profiles":{"type":"object","required":["dev","test","eval","deploy"],"additionalProperties":{"type":"object","additionalProperties":{"$ref":"common.schema.json#/$defs/modelChoice"}}}}},
+  "tools":{"type":"array","items":{"type":"object","properties":{"mcp":{"type":"string"},"builtin":{"type":"string"}}}},
+  "runtime":{"type":"object","required":["interface"],"properties":{"interface":{"enum":["a2a"]},"secrets":{"type":"array","items":{"type":"string"}}}},
+  "tests":{"type":"array","items":{"type":"object","required":["input","expect"],"properties":{"input":{"type":"object"},"expect":{"type":"array","items":{"type":"string"}}}}},
+  "deploy":{"type":"object"},
+  "observability":{"type":"object","properties":{"traces":{"enum":["otel"]}}}}}

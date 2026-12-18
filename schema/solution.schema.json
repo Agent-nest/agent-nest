@@ -1,0 +1,4 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"solution.schema.json",
+ "title":"Solution (front matter of solution.md)","type":"object","required":["title","problem"],"additionalProperties":false,
+ "properties":{"title":{"type":"string","minLength":5},"problem":{"$ref":"common.schema.json#/$defs/slug"},
+  "proposed_by":{"type":"string"},"source_issue":{"type":"string","format":"uri"}}}

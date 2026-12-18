@@ -1,0 +1,32 @@
+# Agent-nest
+
+Describe a problem in plain English, and Agent-nest takes it the rest of the way: solutions, an agentic solution, versioned agent specs, implementations in the framework you choose, deployments to the cloud or container host you choose, and monitoring. Every step is separate, so you can start or stop at any of them.
+
+The catalog lives in [agent-nest-registry](https://github.com/Agent-nest/agent-nest-registry). This repo holds the tooling: schemas, validators, framework generators, deploy targets and the website.
+
+## Built on open standards
+
+- [Open Agent Specification](https://github.com/oracle/agent-spec) for agent specs
+- [A2A](https://a2a-protocol.org) as the interface every deployed agent exposes
+- [MCP](https://modelcontextprotocol.io) for tools
+- [OpenTelemetry](https://opentelemetry.io) for traces
+
+## Layout
+
+```
+schema/    JSON Schemas for every registry entity
+scripts/   validate_registry.py and, later, the pipeline steps
+```
+
+Planned: `frameworks/` (LangGraph, ADK), `targets/` (local, Docker, Cloud Run, ECS Fargate, Azure Container Apps and the native agent runtimes), `site/` (the static website) and reusable GitHub Actions workflows for each step.
+
+## Validate a registry
+
+```
+pip install -r requirements.txt
+python scripts/validate_registry.py ../agent-nest-registry
+```
+
+## License
+
+Apache-2.0.
