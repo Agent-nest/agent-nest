@@ -13,7 +13,7 @@ const topologyText: Record<string, string> = {
     <p class="small" style="margin:0 0 10px">{topologyText[agentic.topology] ?? agentic.topology}</p>
     <div class="chips">
       {agentic.agents.map((a: any) => { const r = parseRef(a.ref); return (
-        <a class="chip" href={`${base}agents/${r.name}/`}>{r.name} <code>{r.version}</code>{a.role && <span class="muted small">{a.role}</span>}</a>
+        <a class="chip" href={`${base}agents/${r.name}/${r.version}/`}>{r.name} <code>{r.version}</code>{a.role && <span class="muted small">{a.role}</span>}</a>
       ); })}
     </div>
   </div>

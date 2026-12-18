@@ -1,0 +1,9 @@
+---
+import AgentVersion from '../../../components/AgentVersion.astro';
+import { loadAgents } from '../../../lib/registry';
+export function getStaticPaths() {
+  return loadAgents().map((a) => ({ params: { name: a.name }, props: { a } }));
+}
+const { a } = Astro.props;
+---
+<AgentVersion a={a} v={a.versions[0]} />

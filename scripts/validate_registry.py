@@ -33,8 +33,8 @@ for p in root.glob("agents/*/versions/*/nest.yaml"):
     name, ver = p.parts[-4], p.parts[-2]
     if d["metadata"]["name"] != name or d["metadata"]["version"] != ver:
         errors.append(f"{p}: metadata name/version must match folder {name}/{ver}")
-    if not (p.parent.parent.parent / "agent.md").exists():
-        errors.append(f"{p}: missing agent.md")
+    if not (p.parent / d["metadata"]["source"]).exists():
+        errors.append(f"{p}: source {d['metadata']['source']} not found (each version keeps its own agent.md)")
     versions.add(f"{name}@{ver}")
     spec = p.parent / d["spec"]["agentspec"]
     try:

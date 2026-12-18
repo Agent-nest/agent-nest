@@ -38,7 +38,6 @@ export function loadAgents() {
     (s.agentic?.agents ?? []).forEach((a: any) => { const n = parseRef(a.ref).name; if (!rank.has(n)) rank.set(n, i); })));
   return dirs(base).map((name) => {
     const dir = path.join(base, name);
-    const desc = frontMatter(path.join(dir, 'agent.md'));
     const versions = dirs(path.join(dir, 'versions')).sort(semverCmp).reverse().map((version) => {
       const vdir = path.join(dir, 'versions', version);
       const nest = yamlFile(path.join(vdir, 'nest.yaml')) ?? {};
@@ -52,12 +51,17 @@ export function loadAgents() {
           kind: t.component_type,
         })),
       ];
+      const desc = frontMatter(path.join(vdir, nest.metadata?.source ?? 'agent.md'));
+      const title = desc.html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] ?? name;
       const implementations = dirs(path.join(vdir, 'implementations')).map((fw) => ({
         framework: fw,
         ...(yamlFile(path.join(vdir, 'implementations', fw, 'impl.yaml')) ?? {}),
       }));
       return {
         version,
+        title,
+        descriptionHtml: desc.html.replace(/<h1[^>]*>.*?<\/h1>/, ''),
+        descriptionUrl: ghPath(path.join(vdir, nest.metadata?.source ?? 'agent.md')),
         nest,
         spec: { inputs: (spec.inputs ?? []) as Property[], outputs: (spec.outputs ?? []) as Property[], tools,
                 systemPrompt: spec.system_prompt as string | undefined, agentspecVersion: spec.agentspec_version },
@@ -66,8 +70,7 @@ export function loadAgents() {
         nestUrl: ghPath(path.join(vdir, 'nest.yaml')),
       };
     });
-    const title = desc.html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] ?? name;
-    return { name, title, descriptionHtml: desc.html.replace(/<h1[^>]*>.*?<\/h1>/, ''), versions, url: ghPath(dir) };
+    return { name, title: versions[0]?.title ?? name, descriptionHtml: versions[0]?.descriptionHtml ?? '', versions, url: ghPath(dir) };
   }).sort((a, b) => (rank.get(a.name) ?? 1e9) - (rank.get(b.name) ?? 1e9) || a.name.localeCompare(b.name));
 }
 
