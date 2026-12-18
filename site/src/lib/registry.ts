@@ -4,6 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { marked } from 'marked';
+import crypto from 'node:crypto';
+
+// Prompt templates live in the agent-nest repo (../prompts) so they are versioned with the platform.
+const PROMPTS = path.resolve(process.env.PROMPTS_DIR ?? '../prompts');
+const promptTemplate = fs.readFileSync(path.join(PROMPTS, 'implement.md'), 'utf8');
+export const FRAMEWORKS: Record<string, { name: string; language: string; notes: string }> =
+  YAML.parse(fs.readFileSync(path.join(PROMPTS, 'frameworks.yaml'), 'utf8'));
+
 
 const ROOT = path.resolve(process.env.REGISTRY_DIR ?? '../../agent-nest-registry');
 export const REGISTRY_REPO = process.env.REGISTRY_REPO ?? 'https://github.com/Agent-nest/agent-nest-registry';
@@ -19,6 +27,7 @@ function frontMatter(p: string) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   return m ? { data: YAML.parse(m[1]) ?? {}, html: md(m[2].trim()) } : { data: {}, html: md(text) };
 }
+const rawPath = (p: string) => `${REGISTRY_REPO.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/main/${path.relative(ROOT, p)}`;
 const ghPath = (p: string) => `${REGISTRY_REPO}/blob/main/${path.relative(ROOT, p)}`;
 
 const semverCmp = (a: string, b: string) => {
@@ -53,10 +62,12 @@ export function loadAgents() {
       ];
       const desc = frontMatter(path.join(vdir, nest.metadata?.source ?? 'agent.md'));
       const title = desc.html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] ?? name;
-      const implementations = dirs(path.join(vdir, 'implementations')).map((fw) => ({
-        framework: fw,
-        ...(yamlFile(path.join(vdir, 'implementations', fw, 'impl.yaml')) ?? {}),
-      }));
+      const implDir = path.join(vdir, 'implementations');
+      const implementations = fs.existsSync(implDir)
+        ? fs.readdirSync(implDir).filter((f) => f.endsWith('.yaml')).sort().map((f) => yamlFile(path.join(implDir, f)))
+        : [];
+      const specText = fs.readFileSync(specPath, 'utf8');
+      const descPath = path.join(vdir, nest.metadata?.source ?? 'agent.md');
       return {
         version,
         title,
@@ -67,6 +78,13 @@ export function loadAgents() {
                 systemPrompt: spec.system_prompt as string | undefined, agentspecVersion: spec.agentspec_version },
         implementations,
         specUrl: ghPath(specPath),
+        prompts: buildPrompts({
+          agent: name, version, title, spec, specText,
+          nestText: fs.readFileSync(path.join(vdir, 'nest.yaml'), 'utf8'),
+          agentMd: fs.readFileSync(descPath, 'utf8'),
+          urls: { spec: rawPath(specPath), nest: rawPath(path.join(vdir, 'nest.yaml')), agentMd: rawPath(descPath) },
+          nest,
+        }),
         nestUrl: ghPath(path.join(vdir, 'nest.yaml')),
       };
     });
@@ -102,3 +120,24 @@ export const parseRef = (ref: string) => {
 
 export const issueUrl = (template: string) => `${REGISTRY_REPO}/issues/new?template=${template}.yml`;
 export const textOf = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+function buildPrompts(a: { agent: string; version: string; title: string; spec: any; specText: string; nestText: string;
+                          agentMd: string; urls: { spec: string; nest: string; agentMd: string }; nest: any }) {
+  const list = (xs: string[]) => xs.length ? xs.map((x) => `\`${x}\``).join(', ') : 'none';
+  const common: Record<string, string> = {
+    agent: a.agent, version: a.version, title: a.title,
+    agentspec_version: a.spec.agentspec_version ?? '',
+    agent_md_url: a.urls.agentMd, spec_url: a.urls.spec, nest_url: a.urls.nest,
+    inputs: list((a.spec.inputs ?? []).map((p: any) => p.title)),
+    outputs: list((a.spec.outputs ?? []).map((p: any) => p.title)),
+    roles: list(Object.keys(a.nest.models?.roles ?? {})),
+    secrets: list(a.nest.runtime?.secrets ?? []),
+    spec_sha256: crypto.createHash('sha256').update(a.specText).digest('hex'),
+    connect_url: `${REGISTRY_REPO}/issues/new?template=implementation.yml`,
+    agent_md: a.agentMd.trim(), spec_yaml: a.specText.trim(), nest_yaml: a.nestText.trim(),
+  };
+  return Object.entries(FRAMEWORKS).map(([id, fw]) => {
+    const vars: Record<string, string> = { ...common, framework: id, framework_name: fw.name, framework_notes: fw.notes.trim() };
+    return { id, name: fw.name, text: promptTemplate.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m)) };
+  });
+}

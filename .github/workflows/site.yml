@@ -2,7 +2,7 @@ name: site
 on:
   push:
     branches: [main]
-    paths: [site/**, .github/workflows/site.yml]
+    paths: [site/**, prompts/**, .github/workflows/site.yml]
   # The registry has no token to trigger this, so rebuild daily and on demand.
   schedule:
     - cron: "17 5 * * *"

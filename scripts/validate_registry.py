@@ -57,7 +57,7 @@ for p in root.glob("problems/*/solutions/*/agentic-solution.yaml"):
     for a in d.get("agents", []):
         if a["ref"] not in versions:
             errors.append(f"{p}: agent {a['ref']} not found in agents/")
-for p in root.glob("agents/*/versions/*/implementations/*/impl.yaml"):
+for p in root.glob("agents/*/versions/*/implementations/*.yaml"):
     check("implementation.schema.json", yaml.safe_load(p.read_text()), p)
 for p in root.glob("deployments/*.yaml"):
     check("deployment.schema.json", yaml.safe_load(p.read_text()), p)

@@ -85,16 +85,51 @@ const derived = v.nest?.metadata?.derived_from;
     <p class="small"><a href={v.specUrl}>agentspec.yaml</a> · <a href={v.nestUrl}>nest.yaml</a></p>
   </section>
 
+  <div class="arrow" aria-hidden="true">↓ built by you, with your coding assistant</div>
+
+  <section class="part" id="build">
+    <header class="part-head">
+      <span class="step">C</span>
+      <div><h2>Build it <span class="muted">(prompt for your coding assistant)</span></h2>
+      <p class="small muted">Pick a framework, copy the prompt into Claude Code, Cursor, Copilot or any coding assistant, and it builds this version in your own repository. Then connect the repo here if you like.</p></div>
+    </header>
+    <div class="fw-picker" role="tablist" aria-label="Framework">
+      {v.prompts.map((p: any, i: number) => (
+        <button type="button" role="tab" class={`chip${i === 0 ? ' current' : ''}`} aria-selected={i === 0 ? 'true' : 'false'} data-fw={p.id}>{p.name}</button>
+      ))}
+    </div>
+    {v.prompts.map((p: any, i: number) => (
+      <div class="prompt" data-fw-panel={p.id} hidden={i !== 0}>
+        <div class="prompt-bar">
+          <span class="small muted">{p.text.split('\n').length} lines · includes the description, spec and contract</span>
+          <button type="button" class="btn copy" data-copy={p.id}>Copy prompt</button>
+        </div>
+        <pre class="prompt-text" id={`prompt-${p.id}`}>{p.text}</pre>
+      </div>
+    ))}
+    <ol class="small steps">
+      <li>Paste the prompt into your coding assistant in an empty folder.</li>
+      <li>Review what it builds, run the tests, and push it to a GitHub repository you own.</li>
+      <li>Tag the release <code>v{v.version}</code>.</li>
+      <li><a href={issueUrl('implementation')}>Connect your implementation</a> to list it on this page.</li>
+    </ol>
+  </section>
+
   <h2>Implementations of {v.version}</h2>
   {v.implementations.length ? (
     <table>
-      <thead><tr><th>Framework</th><th>Origin</th><th>Image</th></tr></thead>
+      <thead><tr><th>Framework</th><th>Repository</th><th>Tag</th><th>Built from spec</th></tr></thead>
       <tbody>{v.implementations.map((i: any) => (
-        <tr><td>{i.framework}</td><td class="small">{i.origin?.external ? <a href={i.origin.external.repo}>{i.origin.external.repo}</a> : 'Generated from the spec'}</td><td><code class="small">{i.image ?? ''}</code></td></tr>
+        <tr>
+          <td>{i.framework}</td>
+          <td class="small">{i.origin?.external ? <a href={i.origin.external.repo}>{i.origin.external.repo.replace('https://github.com/', '')}</a> : '—'}</td>
+          <td><code class="small">{i.origin?.external?.tag ?? ''}</code></td>
+          <td class="small">{i.spec_sha256 ? (i.spec_sha256 === v.prompts[0]?.sha ? 'this version' : <code>{i.spec_sha256.slice(0, 12)}</code>) : '—'}</td>
+        </tr>
       ))}</tbody>
     </table>
   ) : (
-    <div class="empty">No implementations of {v.version} yet. LangGraph and ADK are planned. <a href={issueUrl('agent-request')}>Ask for another framework</a>.</div>
+    <div class="empty">Nobody has connected an implementation of {v.version} yet. <a href="#build">Build one</a> and <a href={issueUrl('implementation')}>connect it</a>.</div>
   )}
 
   <h2>Live endpoints</h2>
@@ -109,4 +144,22 @@ const derived = v.nest?.metadata?.derived_from;
   ) : (
     <div class="empty">Version {v.version} isn't deployed anywhere yet.</div>
   )}
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('.fw-picker [data-fw]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const fw = tab.dataset.fw;
+        document.querySelectorAll<HTMLButtonElement>('.fw-picker [data-fw]').forEach((t) => {
+          const on = t === tab; t.classList.toggle('current', on); t.setAttribute('aria-selected', String(on));
+        });
+        document.querySelectorAll<HTMLElement>('[data-fw-panel]').forEach((p) => { p.hidden = p.dataset.fwPanel !== fw; });
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = document.getElementById(`prompt-${btn.dataset.copy}`)?.textContent ?? '';
+        await navigator.clipboard.writeText(text);
+        const label = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = label), 1600);
+      });
+    });
+  </script>
 </Base>

@@ -1,0 +1,36 @@
+# Notes added to the implementation prompt for each framework. Add a framework by adding an entry.
+langgraph:
+  name: LangGraph
+  language: Python
+  notes: |
+    Use Python and LangGraph. The quickest faithful route is to load `agentspec.yaml` at run time with the official Agent Spec adapter (`pip install "pyagentspec[langgraph]"`, `from pyagentspec.adapters.langgraph import AgentSpecLoader`), passing your tool functions through `tool_registry`.
+    Two things the adapter does not do for you:
+    - The spec's `llm_config` holds placeholders (`${nest.models.<role>}`), and the adapter only builds OpenAI-compatible, Ollama, vLLM and OCI models itself. Subclass its converter to build the chat model with LangChain's `init_chat_model(model, model_provider=provider)` from the `NEST_*` variables for the role in `llm_config.metadata.nest_role`.
+    - It passes `{{placeholders}}` in the system prompt through unchanged. Render them from the inputs before the graph is built.
+    Translating the spec into your own LangGraph graph by hand is also fine if you keep the contract.
+adk:
+  name: Google ADK
+  language: Python
+  notes: |
+    Use Python and Google's Agent Development Kit (`google-adk`). Agent Spec has no ADK adapter, so translate the spec by hand: one `LlmAgent` with the spec's name and description, the system prompt as its `instruction` (ADK fills `{name}` placeholders from session state, so put the inputs into state and convert `{{x}}` to `{x}`), each tool as a Python function tool, and an `output_schema` built from the spec's outputs.
+    For non-Gemini providers use ADK's LiteLLM model wrapper, built from the `NEST_*` variables. Wrap the agent with your own FastAPI app for the required HTTP routes rather than relying on `adk api_server` routes.
+crewai:
+  name: CrewAI
+  language: Python
+  notes: |
+    Use Python and CrewAI. Agent Spec ships a CrewAI adapter in `pyagentspec`; check its documentation for the extra to install and load the spec with it, or map the spec to a single-agent crew by hand. Build the LLM from the `NEST_*` variables rather than from the spec's placeholder `llm_config`.
+autogen:
+  name: AutoGen
+  language: Python
+  notes: |
+    Use Python and AutoGen. Agent Spec ships an AutoGen adapter in `pyagentspec`; check its documentation and load the spec with it, or translate by hand. Build the model client from the `NEST_*` variables rather than from the spec's placeholder `llm_config`.
+microsoft-agent-framework:
+  name: Microsoft Agent Framework
+  language: Python or .NET
+  notes: |
+    Use Microsoft Agent Framework. Agent Spec ships an adapter for it in `pyagentspec`; check its documentation and load the spec with it, or translate by hand. Build the chat client from the `NEST_*` variables rather than from the spec's placeholder `llm_config`.
+other:
+  name: another framework
+  language: any
+  notes: |
+    Use the framework and language I name here: <framework>. Translate the spec by hand: one agent with the spec's system prompt, tools and structured output. Keep every point of the contract below. Use the framework name in lowercase for `framework` in the manifest.

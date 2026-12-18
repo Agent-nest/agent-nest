@@ -1,13 +1,134 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"implementation.schema.json",
- "title":"Implementation (impl.yaml)","type":"object","required":["apiVersion","kind","agent","framework","origin"],"additionalProperties":false,
- "properties":{"apiVersion":{"const":"agent-nest/v1"},"kind":{"const":"Implementation"},
-  "agent":{"$ref":"common.schema.json#/$defs/agentRef"},
-  "framework":{"type":"string","examples":["langgraph","adk","crewai","autogen"]},
-  "origin":{"oneOf":[
-    {"type":"object","required":["generated"],"properties":{"generated":{"type":"object","required":["generator","generator_version","spec_sha256"],"properties":{
-      "generator":{"type":"string"},"generator_version":{"type":"string"},"spec_sha256":{"type":"string"}}}}},
-    {"type":"object","required":["external"],"properties":{"external":{"type":"object","required":["repo","tag"],"properties":{
-      "repo":{"type":"string","format":"uri"},"tag":{"type":"string"},"author":{"type":"string"}}}}}]},
-  "image":{"type":"string","description":"OCI image reference, e.g. ghcr.io/agent-nest/problem-scout-langgraph:0.1.0"},
-  "compatible_targets":{"type":"array","items":{"enum":["local","container","gcp-cloud-run","gcp-agent-engine","aws-ecs-fargate","aws-agentcore","azure-container-apps","azure-foundry"]}},
-  "tests":{"type":"object","properties":{"report":{"type":"string"},"passed":{"type":"integer"},"failed":{"type":"integer"}}}}}
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "implementation.schema.json",
+ "title": "Implementation (impl.yaml)",
+ "type": "object",
+ "required": [
+  "apiVersion",
+  "kind",
+  "agent",
+  "framework",
+  "origin"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "apiVersion": {
+   "const": "agent-nest/v1"
+  },
+  "kind": {
+   "const": "Implementation"
+  },
+  "agent": {
+   "$ref": "common.schema.json#/$defs/agentRef"
+  },
+  "framework": {
+   "type": "string",
+   "examples": [
+    "langgraph",
+    "adk",
+    "crewai",
+    "autogen"
+   ]
+  },
+  "origin": {
+   "oneOf": [
+    {
+     "type": "object",
+     "required": [
+      "generated"
+     ],
+     "properties": {
+      "generated": {
+       "type": "object",
+       "required": [
+        "generator",
+        "generator_version",
+        "spec_sha256"
+       ],
+       "properties": {
+        "generator": {
+         "type": "string"
+        },
+        "generator_version": {
+         "type": "string"
+        },
+        "spec_sha256": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "required": [
+      "external"
+     ],
+     "properties": {
+      "external": {
+       "type": "object",
+       "required": [
+        "repo",
+        "tag"
+       ],
+       "properties": {
+        "repo": {
+         "type": "string",
+         "format": "uri"
+        },
+        "tag": {
+         "type": "string"
+        },
+        "author": {
+         "type": "string"
+        },
+        "commit": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "image": {
+   "type": "string",
+   "description": "OCI image reference, e.g. ghcr.io/agent-nest/problem-scout-langgraph:0.1.0"
+  },
+  "compatible_targets": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "local",
+     "container",
+     "gcp-cloud-run",
+     "gcp-agent-engine",
+     "aws-ecs-fargate",
+     "aws-agentcore",
+     "azure-container-apps",
+     "azure-foundry"
+    ]
+   }
+  },
+  "tests": {
+   "type": "object",
+   "properties": {
+    "report": {
+     "type": "string"
+    },
+    "passed": {
+     "type": "integer"
+    },
+    "failed": {
+     "type": "integer"
+    }
+   }
+  },
+  "spec_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "sha256 of the agentspec.yaml the implementation was built from"
+  }
+ },
+ "description": "Implementation record. Same shape as the agent-nest.yaml manifest at the root of an implementation repo."
+}
