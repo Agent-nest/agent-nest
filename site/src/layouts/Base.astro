@@ -1,0 +1,40 @@
+---
+import '../styles.css';
+import { issueUrl } from '../lib/registry';
+interface Props { title?: string; description?: string; active?: string }
+const { title, description = 'Real problems, plain-English solutions, and the open-source agents that solve them.', active } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const fullTitle = title ? `${title} · Agent-nest` : 'Agent-nest';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap">
+        <a class="brand" href={base}><img src={`${base}favicon.svg`} alt="" />Agent-nest</a>
+        <nav class="main" aria-label="Main">
+          <a href={`${base}problems/`} aria-current={active === 'problems' ? 'page' : undefined}>Problems</a>
+          <a href={`${base}agents/`} aria-current={active === 'agents' ? 'page' : undefined}>Agents</a>
+          <a href={`${base}contribute/`} aria-current={active === 'contribute' ? 'page' : undefined}>Contribute</a>
+          <a href="https://github.com/Agent-nest">GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main><div class="wrap"><slot /></div></main>
+    <footer class="site">
+      <div class="wrap">
+        <span>Agent-nest is open source. Code Apache-2.0, registry content CC BY 4.0.</span>
+        <span><a href={issueUrl('problem')}>Propose a problem</a> · <a href={`${base}registry.json`}>registry.json</a></span>
+      </div>
+    </footer>
+  </body>
+</html>

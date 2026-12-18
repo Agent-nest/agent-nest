@@ -1,6 +1,44 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"problem.schema.json",
- "title":"Problem (front matter of problem.md)","type":"object","required":["title","status"],"additionalProperties":false,
- "properties":{"title":{"type":"string","minLength":5},
-  "status":{"enum":["proposed","open","solved","archived"]},
-  "proposed_by":{"type":"string"},"source_issue":{"type":"string","format":"uri"},
-  "evidence":{"type":"array","items":{"type":"string","format":"uri"}}}}
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "problem.schema.json",
+ "title": "Problem (front matter of problem.md)",
+ "type": "object",
+ "required": [
+  "title",
+  "status"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "title": {
+   "type": "string",
+   "minLength": 5
+  },
+  "status": {
+   "enum": [
+    "proposed",
+    "open",
+    "solved",
+    "archived"
+   ]
+  },
+  "proposed_by": {
+   "type": "string"
+  },
+  "source_issue": {
+   "type": "string",
+   "format": "uri"
+  },
+  "evidence": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "format": "uri"
+   }
+  },
+  "order": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "Optional position in lists; lower comes first"
+  }
+ }
+}

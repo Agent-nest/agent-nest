@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadAgents, loadDeployments, loadProblems, parseRef, issueUrl, textOf } from '../../lib/registry';
+export function getStaticPaths() {
+  return loadAgents().map((a) => ({ params: { name: a.name }, props: { a } }));
+}
+const { a } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const v = a.versions[0];
+const deployments = loadDeployments().filter((d: any) => parseRef(d?.implementation?.agent ?? '').name === a.name);
+const usedIn = loadProblems().flatMap((p) => p.solutions.filter((s: any) => s.agentic?.agents?.some((x: any) => parseRef(x.ref).name === a.name)).map((s: any) => ({ p, s })));
+const profiles = Object.entries(v?.nest?.models?.profiles ?? {}) as [string, Record<string, { provider: string; model: string }>][];
+const accessText: Record<string, string> = { public: 'Public', login: 'Login', paywall: 'Paywall', byok: 'Bring your own key', private: 'Private' };
+---
+<Base title={a.title} description={textOf(a.descriptionHtml).slice(0, 160)} active="agents">
+  <div class="crumbs"><a href={`${base}agents/`}>Agents</a></div>
+  <span class="tag warm">v{v?.version}</span>
+  <h1 style="margin-top:10px">{a.title}</h1>
+  <div class="prose" set:html={a.descriptionHtml} />
+
+  {usedIn.length > 0 && (
+    <p class="small muted">Used in: {usedIn.map(({ p, s }, i) => (<>{i > 0 && ', '}<a href={`${base}problems/${p.slug}/`}>{s.title}</a></>))}</p>
+  )}
+
+  <h2>Spec <span class="muted small">v{v?.version} · Agent Spec {v?.spec.agentspecVersion}</span></h2>
+  <div class="two">
+    <div class="card">
+      <h3>Inputs</h3>
+      <ul class="small">{v?.spec.inputs.map((i: any) => <li><code>{i.title}</code> {i.description}</li>)}</ul>
+    </div>
+    <div class="card">
+      <h3>Outputs</h3>
+      <ul class="small">{v?.spec.outputs.map((o: any) => <li><code>{o.title}</code> {o.description}</li>)}</ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:24px">Tools</h3>
+  <table>
+    <thead><tr><th>Tool</th><th>Kind</th><th>What it does</th></tr></thead>
+    <tbody>{v?.spec.tools.map((t: any) => <tr><td><code>{t.name}</code></td><td class="muted small">{t.kind === 'MCPToolBox' ? 'MCP server' : 'Function'}</td><td>{t.description}</td></tr>)}</tbody>
+  </table>
+
+  <h3 style="margin-top:24px">Models</h3>
+  <p class="small muted">The spec names model roles, not models. Each profile picks a provider and model per stage.</p>
+  <table>
+    <thead><tr><th>Profile</th>{Object.keys(v?.nest?.models?.roles ?? {}).map((r) => <th>{r}</th>)}</tr></thead>
+    <tbody>{profiles.map(([name, roles]) => (
+      <tr><td>{name}</td>{Object.keys(v?.nest?.models?.roles ?? {}).map((r) => <td><code>{roles[r]?.provider}/{roles[r]?.model}</code></td>)}</tr>
+    ))}</tbody>
+  </table>
+
+  {v?.nest?.tests?.length > 0 && (
+    <>
+      <h3 style="margin-top:24px">Tests</h3>
+      {v.nest.tests.map((t: any) => (
+        <div class="card small" style="margin-bottom:10px">
+          <div><strong>Input:</strong> <code>{JSON.stringify(t.input)}</code></div>
+          <ul style="margin:6px 0 0">{t.expect.map((e: string) => <li>{e}</li>)}</ul>
+        </div>
+      ))}
+    </>
+  )}
+
+  <details style="margin-top:20px">
+    <summary>System prompt</summary>
+    <pre>{v?.spec.systemPrompt}</pre>
+  </details>
+  <p class="small"><a href={v?.specUrl}>agentspec.yaml</a> · <a href={v?.nestUrl}>nest.yaml</a></p>
+
+  <h2>Implementations</h2>
+  {v?.implementations.length ? (
+    <table>
+      <thead><tr><th>Framework</th><th>Origin</th><th>Image</th></tr></thead>
+      <tbody>{v.implementations.map((i: any) => (
+        <tr><td>{i.framework}</td><td class="small">{i.origin?.external ? <a href={i.origin.external.repo}>{i.origin.external.repo}</a> : 'Generated'}</td><td><code class="small">{i.image ?? ''}</code></td></tr>
+      ))}</tbody>
+    </table>
+  ) : (
+    <div class="empty">No implementations of v{v?.version} yet. LangGraph and ADK are planned. <a href={issueUrl('agent-request')}>Ask for another framework</a>.</div>
+  )}
+
+  <h2>Live endpoints</h2>
+  {deployments.length ? (
+    <table>
+      <thead><tr><th>Endpoint</th><th>Version</th><th>Framework</th><th>Runs on</th><th>Access</th><th>Status</th></tr></thead>
+      <tbody>{deployments.map((d: any) => (
+        <tr>
+          <td><a href={d.endpoint.url}>{d.endpoint.url}</a></td>
+          <td><code>{parseRef(d.implementation.agent).version}</code></td>
+          <td>{d.implementation.framework}</td>
+          <td>{d.target}</td>
+          <td>{accessText[d.endpoint.access] ?? d.endpoint.access}</td>
+          <td>{d.health?.status ?? 'unknown'}</td>
+        </tr>
+      ))}</tbody>
+    </table>
+  ) : (
+    <div class="empty">Not deployed anywhere yet.</div>
+  )}
+
+  {a.versions.length > 1 && (
+    <>
+      <h2>Versions</h2>
+      <ul>{a.versions.map((x: any) => <li><code>{x.version}</code> {x.nest?.metadata?.changelog}</li>)}</ul>
+    </>
+  )}
+</Base>

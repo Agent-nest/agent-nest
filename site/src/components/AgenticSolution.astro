@@ -1,0 +1,22 @@
+---
+import { parseRef } from '../lib/registry';
+const { agentic } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const topologyText: Record<string, string> = {
+  single: 'One agent', pipeline: 'Agents in sequence', supervisor: 'A manager agent with workers',
+  swarm: 'Peer agents handing off to each other', custom: 'A custom flow',
+};
+---
+{agentic ? (
+  <div class="agentic">
+    <h4>Agentic solution <span class="tag">v{agentic.metadata?.version}</span></h4>
+    <p class="small" style="margin:0 0 10px">{topologyText[agentic.topology] ?? agentic.topology}</p>
+    <div class="chips">
+      {agentic.agents.map((a: any) => { const r = parseRef(a.ref); return (
+        <a class="chip" href={`${base}agents/${r.name}/`}>{r.name} <code>{r.version}</code>{a.role && <span class="muted small">{a.role}</span>}</a>
+      ); })}
+    </div>
+  </div>
+) : (
+  <div class="empty small">No agentic solution yet.</div>
+)}

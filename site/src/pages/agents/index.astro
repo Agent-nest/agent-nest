@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadAgents, textOf } from '../../lib/registry';
+const agents = loadAgents();
+const base = import.meta.env.BASE_URL;
+---
+<Base title="Agents" active="agents">
+  <h1>Agents</h1>
+  <p class="lede">Every agent in the registry, with its versioned spec, implementations and live endpoints.</p>
+  <table>
+    <thead><tr><th>Agent</th><th>Latest</th><th>What it does</th><th>Implementations</th></tr></thead>
+    <tbody>
+      {agents.map((a) => (
+        <tr>
+          <td><a href={`${base}agents/${a.name}/`}><strong>{a.title}</strong></a></td>
+          <td><code>{a.versions[0]?.version}</code></td>
+          <td class="muted">{textOf(a.descriptionHtml).split('. ')[0]}.</td>
+          <td>{a.versions[0]?.implementations.length ? a.versions[0].implementations.map((i: any) => i.framework).join(', ') : <span class="muted">none yet</span>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Base>

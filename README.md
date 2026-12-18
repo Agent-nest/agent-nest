@@ -16,9 +16,20 @@ The catalog lives in [agent-nest-registry](https://github.com/Agent-nest/agent-n
 ```
 schema/    JSON Schemas for every registry entity
 scripts/   validate_registry.py and, later, the pipeline steps
+site/      the static website (Astro), built from the registry
 ```
 
-Planned: `frameworks/` (LangGraph, ADK), `targets/` (local, Docker, Cloud Run, ECS Fargate, Azure Container Apps and the native agent runtimes), `site/` (the static website) and reusable GitHub Actions workflows for each step.
+Planned: `frameworks/` (LangGraph, ADK), `targets/` (local, Docker, Cloud Run, ECS Fargate, Azure Container Apps and the native agent runtimes) and reusable GitHub Actions workflows for each step.
+
+## Run the site locally
+
+```
+git clone https://github.com/Agent-nest/agent-nest-registry ../agent-nest-registry
+cd site && npm ci
+REGISTRY_DIR=../../agent-nest-registry npm run dev
+```
+
+The site is fully static. It deploys to GitHub Pages on every push to `main` and once a day, and also publishes `registry.json`, a machine-readable index of the whole registry.
 
 ## Validate a registry
 

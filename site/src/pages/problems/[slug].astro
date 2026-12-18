@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import AgenticSolution from '../../components/AgenticSolution.astro';
+import { loadProblems, issueUrl, textOf } from '../../lib/registry';
+export function getStaticPaths() {
+  return loadProblems().map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<Base title={p.title} description={textOf(p.html).slice(0, 160)} active="problems">
+  <div class="crumbs"><a href={`${base}problems/`}>Problems</a></div>
+  <span class="tag">{p.status}</span>
+  <h1 style="margin-top:10px">{p.title}</h1>
+  <div class="prose lede" set:html={p.html} />
+
+  <h2>Solutions</h2>
+  {p.solutions.length === 0 && <div class="empty">No solutions yet.</div>}
+  {p.solutions.map((s: any) => (
+    <section class="card solution">
+      <h3>{s.title}</h3>
+      <div class="prose" set:html={s.html} />
+      <AgenticSolution agentic={s.agentic} />
+      <p class="small" style="margin:12px 0 0"><a href={s.url}>View on GitHub</a></p>
+    </section>
+  ))}
+  <p class="small muted" style="margin-top:20px">Have a better idea? <a href={issueUrl('agent-request')}>Request an agent</a> or <a href={p.url}>view this problem on GitHub</a>.</p>
+</Base>

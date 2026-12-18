@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadProblems, loadAgents, issueUrl, textOf } from '../lib/registry';
+const problems = loadProblems();
+const agents = loadAgents();
+const base = import.meta.env.BASE_URL;
+const steps = [
+  ['Problem', 'A real problem, in plain English'],
+  ['Solution', 'Ways to solve it, in plain English'],
+  ['Agentic solution', 'Which agents, and how they work together'],
+  ['Spec', 'Each agent defined in Open Agent Spec, versioned'],
+  ['Implementation', 'A spec version built in ADK, LangGraph and more'],
+  ['Deployment', 'Running locally, in Docker or in the cloud, with tracing'],
+  ['Endpoint', 'A URL you can call: public, login, paywall or your own key'],
+];
+---
+<Base>
+  <h1>From a problem to a running agent, in the open.</h1>
+  <p class="lede">Agent-nest collects real problems, proposes solutions, and builds open-source agents for them. Every step is a file on GitHub, so you can read it, fork it, or start from any step you like.</p>
+  <div class="btns">
+    <a class="btn" href={`${base}problems/`}>Browse problems</a>
+    <a class="btn ghost" href={issueUrl('agent-request')}>Request an agent</a>
+  </div>
+
+  <ol class="ladder" aria-label="How Agent-nest works">
+    {steps.map(([t, d]) => <li><strong>{t}</strong><span>{d}</span></li>)}
+  </ol>
+
+  <h2>Problems</h2>
+  <div class="grid">
+    {problems.map((p) => (
+      <a class="card" href={`${base}problems/${p.slug}/`}>
+        <span class="tag">{p.status}</span>
+        <h3 style="margin-top:10px">{p.title}</h3>
+        <p class="muted small" style="margin:0">{textOf(p.html).slice(0, 160)}{textOf(p.html).length > 160 ? '…' : ''}</p>
+        <p class="small" style="margin:10px 0 0">{p.solutions.length} solution{p.solutions.length === 1 ? '' : 's'}</p>
+      </a>
+    ))}
+  </div>
+
+  <h2>Agents</h2>
+  <div class="grid">
+    {agents.map((a) => (
+      <a class="card" href={`${base}agents/${a.name}/`}>
+        <span class="tag warm">v{a.versions[0]?.version}</span>
+        <h3 style="margin-top:10px">{a.title}</h3>
+        <p class="muted small" style="margin:0">{textOf(a.descriptionHtml).split('. ')[0]}.</p>
+      </a>
+    ))}
+  </div>
+
+  <h2>Built on open standards</h2>
+  <p class="prose">Specs use <a href="https://github.com/oracle/agent-spec">Open Agent Specification</a>. Deployed agents speak <a href="https://a2a-protocol.org">A2A</a>, use tools through <a href="https://modelcontextprotocol.io">MCP</a>, and emit <a href="https://opentelemetry.io">OpenTelemetry</a> traces. Models and providers are parameters, so the same spec can run on any of them.</p>
+</Base>

@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { issueUrl, REGISTRY_REPO } from '../lib/registry';
+---
+<Base title="Contribute" active="contribute">
+  <h1>Contribute</h1>
+  <p class="lede">Agent-nest grows from your problems and ideas. Everything goes through GitHub, so there is no separate account.</p>
+  <div class="grid">
+    <a class="card" href={issueUrl('problem')}><h3>Propose a problem</h3><p class="muted small">Describe a real problem, who has it, and link the evidence.</p></a>
+    <a class="card" href={issueUrl('agent-request')}><h3>Request an agent</h3><p class="muted small">Describe the behaviour you want, with example inputs and outputs. Already built one? Link your repo.</p></a>
+    <a class="card" href={issueUrl('feature-request')}><h3>Suggest a feature</h3><p class="muted small">Ideas for the site, the pipeline, frameworks or deploy targets.</p></a>
+  </div>
+  <h2>Fork anything</h2>
+  <p class="prose">Every problem, spec and implementation is a file in the <a href={REGISTRY_REPO}>registry</a>. Fork it to make your own variant of an agent, or to run your own private catalog. Agents in your own repo can be listed here as external implementations.</p>
+</Base>
